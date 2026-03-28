@@ -1,0 +1,30 @@
+name: GitHub Org Onboarding
+on: [push]
+
+jobs:
+  onboard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: 
+
+      - name: Onboard User
+        env:
+          GH_TOKEN: 
+          USER: jack
+        run: |
+          # Invite user to Org
+          gh api --method PUT /orgs/quantum-lab-x/memberships/$USER -f role='member'
+
+          # Initialize CODEOWNERS
+          mkdir -p .github
+          echo "* @$USER" > .github/CODEOWNERS
+
+          # Commit and Push
+          git config --global user.name "Backstage-Bot"
+          git config --global user.email "bot@backstage.io"
+          git add .github/CODEOWNERS
+          git commit -m "onboard: assigned ownership to $USER"
+          git push
+
